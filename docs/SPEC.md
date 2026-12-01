@@ -222,7 +222,8 @@ Each feature lists behaviour and **acceptance criteria (AC)**. Phases are in § 
 
 - **List**: search by title, ingredient or tag; filter by tag; sort by name, recently cooked,
   or recently added (sorting by cost was removed at the owner's request). Each row shows its
-  cost per serving when known ("2,40 €/ración", "≥" when some ingredient has no price).
+  cost per serving when every ingredient has a price ("2,40 €/ración"); "faltan precios" when some
+  ingredient has none, never a partial figure that would look cheap.
 - **Create / edit**: title, description, servings, prep and cook minutes, tags, photo (§ 4.9),
   source, steps (Markdown editor with preview), and ingredients.
 - **Everything is editable**: no recipe is read-only. Imported recipes can be changed exactly
@@ -250,7 +251,9 @@ Each feature lists behaviour and **acceptance criteria (AC)**. Phases are in § 
   stores it as the preferred link of its provider, first in the list, so it is the product the
   recipe shows; links to other providers stay. It updates the **link memory** for the
   ingredient's normalised name (§ 5.4). A link change counts as an edit (re-import protection,
-  § 4.3 step 4). The editor keeps links as they are.
+  § 4.3 step 4). The editor keeps links while an ingredient keeps its name; renaming it (beyond case,
+  accents or spacing) drops its links and the search hints the user left unchanged, so the new
+  ingredient gets its own suggestions. The name field says so when the ingredient has links.
 - **Pantry staples**: shown in their own collapsed section ("Básicos de despensa"). By default
   they are left out of the dish cost (setting "Incluir básicos en el coste") and out of the
   shopping list unless the pantry knows they are missing (§ 4.6).
@@ -385,7 +388,13 @@ Rules:
   quantity (see Mercadona mozzarella: 250 g net, 125 g drained).
 - **Unknown cost**: if a non-staple, non-optional ingredient has no link, no price, or
   incompatible units, the total is shown as "≥ 7,40 €" with "1 ingrediente sin precio" and a
-  shortcut to fix it.
+  shortcut to fix it, and a note that only priced ingredients are counted.
+- **A price of 0 is a missing price.** Providers never report one; a manual product cannot be
+  saved with it, and an old one stored that way counts as "sin precio", never as free.
+- **Comparativa with missing prices**: a supermarket (or "Mejor combinación") that misses any
+  price shows "Faltan precios" and its coverage instead of a total, and is listed after the
+  complete ones. Complete supermarkets are listed cheapest first; with two or more, the cheapest
+  is tagged "Más barato".
 - **Approximate**: variable-weight products (`approx`) and stale prices put "≈" in front of the
   figure.
 - Optional ingredients are excluded from totals, with a toggle "Incluir opcionales".

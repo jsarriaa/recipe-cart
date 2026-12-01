@@ -156,7 +156,11 @@ class RecipeEditorViewModel
             }
             updateForm { form ->
                 val ingredients = form.ingredients.toMutableList()
-                if (sheet.index == null) ingredients += sheet.form else ingredients[sheet.index] = sheet.form
+                if (sheet.index == null) {
+                    ingredients += sheet.form
+                } else {
+                    ingredients[sheet.index] = EditorForms.edited(ingredients[sheet.index], sheet.form)
+                }
                 form.copy(ingredients = ingredients)
             }
             state.update { it.copy(sheet = null, errors = emptyList()) }

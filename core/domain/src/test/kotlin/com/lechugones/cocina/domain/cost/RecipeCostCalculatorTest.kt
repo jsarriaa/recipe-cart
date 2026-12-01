@@ -388,4 +388,54 @@ class RecipeCostCalculatorTest {
         assertTrue(atManual.missingPriceCount > 0)
         assertEquals(atMercadona.wholePackagesCost.cents - 60, comparison.bestCombination.wholePackagesCost.cents)
     }
+
+    @Test
+    fun `a zero price is a missing price, never the cheapest`() {
+        val free = product(ProductKey("manual", "rice"), "Arroz (0 €)", 1000, 0)
+        val diaRice = product(ProductKey("dia", "rice"), "Arroz (test)", 1000, 300)
+        val catalogue = listOf(free, diaRice).associateBy { it.key }
+        val rice = recipe(ingredient("rice", "arroz", 200, MeasureUnit.G, free.key, diaRice.key))
+        val atManual = RecipeCostCalculator.compute(rice, 2, catalogue, ProductSelection.SingleProvider("manual"), options)
+        assertEquals(LineStatus.NO_PRICE, atManual.lines.single().status)
+        assertEquals(1, atManual.missingPriceCount)
+        assertFalse(atManual.isComplete)
+        val cheapest = RecipeCostCalculator.compute(rice, 2, catalogue, ProductSelection.Cheapest(setOf("manual", "dia")), options)
+        assertEquals(
+            diaRice.key,
+            cheapest.lines
+                .single()
+                .product
+                ?.key,
+        )
+    }
+
+    @Test
+    fun `comparison ranks complete providers first and never calls a partial total cheapest`() {
+        val diaChicken = product(ProductKey("dia", "chicken"), "Pollo (test)", 550, 300, approx = true)
+        val aldiChicken = product(ProductKey("aldi", "chicken"), "Pollo (test)", 550, 350)
+        val aldiTortillas = product(ProductKey("aldi", "tortillas"), "Tortillas (test)", 360, 120, unitCount = 6)
+        val dish =
+            recipe(
+                ingredient("chicken", "pollo", 300, MeasureUnit.G, chicken.key, diaChicken.key, aldiChicken.key),
+                ingredient("tortillas", "tortilla", 4, MeasureUnit.UD, tortillas.key, aldiTortillas.key, unitWeightG = 60),
+            )
+        val products = catalogue + listOf(diaChicken, aldiChicken, aldiTortillas).associateBy { it.key }
+        val comparison = RecipeCostCalculator.compare(dish, 2, products, listOf("dia", "mercadona", "aldi"), options)
+
+        // Día only has the chicken: 3,00 € looks cheapest but is missing the tortillas.
+        assertEquals(
+            300,
+            comparison.byProvider
+                .getValue("dia")
+                .wholePackagesCost.cents,
+        )
+        assertEquals(listOf("aldi", "mercadona", "dia"), comparison.ranked().map { it.first }, "4,70 € and 5,24 € complete, then Día")
+        assertEquals("aldi", comparison.cheapestComplete())
+        assertTrue(comparison.bestCombination.isComplete)
+        assertEquals(
+            null,
+            RecipeCostCalculator.compare(dish, 2, products, listOf("dia", "mercadona"), options).cheapestComplete(),
+            "one complete provider has nothing to beat",
+        )
+    }
 }

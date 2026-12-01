@@ -80,6 +80,11 @@ fun CostCard(
                     )
                 }
                 if (missing) {
+                    Text(
+                        stringResource(R.string.cost_partial_note),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                     val first = cost.lines.first { it.isMissingPrice }.ingredient
                     TextButton(onClick = { onFixMissing(first) }) {
                         Text(pluralStringResource(R.plurals.cost_missing, cost.missingPriceCount, cost.missingPriceCount))
@@ -104,8 +109,9 @@ fun CostCard(
             loaded.comparison?.let { comparison ->
                 HorizontalDivider(Modifier.padding(vertical = 4.dp))
                 Text(stringResource(R.string.cost_comparison), style = MaterialTheme.typography.titleSmall)
-                comparison.byProvider.forEach { (id, providerCost) ->
-                    ComparisonRow(providerName(id, providerNames), providerCost)
+                val cheapest = comparison.cheapestComplete()
+                comparison.ranked().forEach { (id, providerCost) ->
+                    ComparisonRow(providerName(id, providerNames), providerCost, cheapest = id == cheapest)
                 }
                 ComparisonRow(stringResource(R.string.cost_best_combination), comparison.bestCombination)
             }
@@ -193,6 +199,7 @@ private fun PriceDate(
 private fun ComparisonRow(
     name: String,
     cost: RecipeCost,
+    cheapest: Boolean = false,
 ) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
@@ -203,6 +210,25 @@ private fun ComparisonRow(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        Text(costFigure(cost.wholePackagesCost, cost.missingPriceCount > 0, cost.approximate), style = MaterialTheme.typography.bodyLarge)
+        Column(horizontalAlignment = Alignment.End) {
+            if (cost.isComplete) {
+                // A total that misses prices only adds up what was found: showing it here would
+                // make the supermarket with the fewest products look the cheapest.
+                Text(costFigure(cost.wholePackagesCost, missing = false, cost.approximate), style = MaterialTheme.typography.bodyLarge)
+                if (cheapest) {
+                    Text(
+                        stringResource(R.string.cost_cheapest_tag),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                }
+            } else {
+                Text(
+                    stringResource(R.string.cost_incomplete),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.error,
+                )
+            }
+        }
     }
 }

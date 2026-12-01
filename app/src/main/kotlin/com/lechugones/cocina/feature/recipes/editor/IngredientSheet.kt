@@ -64,7 +64,8 @@ fun IngredientSheet(
                 stringResource(if (sheet.index == null) R.string.ingredient_new else R.string.ingredient_edit),
                 style = MaterialTheme.typography.titleLarge,
             )
-            Field(R.string.ingredient_name, form.name, error("name"), help = stringResource(R.string.ingredient_name_help)) { v ->
+            val nameHelp = if (form.links.isEmpty()) R.string.ingredient_name_help else R.string.ingredient_name_help_linked
+            Field(R.string.ingredient_name, form.name, error("name"), help = stringResource(nameHelp)) { v ->
                 onChange { it.copy(name = v) }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
