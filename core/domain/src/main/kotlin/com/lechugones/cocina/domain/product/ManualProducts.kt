@@ -47,7 +47,7 @@ object ManualProducts {
             buildSet {
                 if (name.isEmpty() || name.length > NAME_MAX) add(ManualProductField.NAME)
                 if (size == null) add(ManualProductField.SIZE)
-                if (priceText.isNotEmpty() && (price == null || price.cents < 0)) add(ManualProductField.PRICE)
+                if (priceText.isNotEmpty() && (price == null || price.cents <= 0)) add(ManualProductField.PRICE)
             }
         if (invalid.isNotEmpty() || size == null) return ManualProductResult.Invalid(invalid)
         val brand = form.brand.trim().ifEmpty { null }

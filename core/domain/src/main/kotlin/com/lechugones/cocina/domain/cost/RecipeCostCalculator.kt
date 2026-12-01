@@ -98,7 +98,8 @@ object RecipeCostCalculator {
 
         val product = chosen.product
         val usage = chosen.usage
-        val price = product.price
+        // A price of 0 is a missing price, never a free product (an old manual entry, say).
+        val price = product.price?.takeIf { it.cents > 0 }
         val stale = isStale(product, options)
         val approximate = product.approx || stale
         return when {
@@ -203,7 +204,7 @@ object RecipeCostCalculator {
         val product: Product,
         val usage: PackageUsage?,
     ) {
-        val isPriced: Boolean get() = usage != null && product.price != null
+        val isPriced: Boolean get() = usage != null && (product.price?.cents ?: 0) > 0
 
         /** Cost of the whole packages this ingredient alone needs, in cents. */
         val wholeCents: Long

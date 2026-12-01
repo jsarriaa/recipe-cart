@@ -7,6 +7,7 @@ import com.lechugones.cocina.domain.quantity.QuantityParser
 import com.lechugones.cocina.domain.recipe.Ingredient
 import com.lechugones.cocina.domain.recipe.IngredientLink
 import com.lechugones.cocina.domain.recipe.MatchHints
+import com.lechugones.cocina.domain.recipe.NameKey
 import com.lechugones.cocina.domain.recipe.Recipe
 import com.lechugones.cocina.domain.recipe.RecipeOrigin
 import com.lechugones.cocina.domain.recipepack.FrontMatter
@@ -35,7 +36,10 @@ data class IngredientForm(
     val matchQuery: String = "",
     val matchPackage: String = "",
     val storeBrandOk: Boolean = true,
-    /** Product links are kept as they are; they are edited from phase 3. */
+    /**
+     * Product links, edited from the recipe screen. Kept while the ingredient keeps its name;
+     * renaming it drops them ([EditorForms.edited]).
+     */
     val links: List<IngredientLink> = emptyList(),
 )
 
@@ -96,6 +100,27 @@ object EditorForms {
             storeBrandOk = ingredient.match?.storeBrandOk ?: true,
             links = ingredient.links,
         )
+
+    /**
+     * The ingredient row after the sheet's edit. When the edit turns it into another ingredient
+     * (its name changes beyond case, accents or spacing), the products linked to the old one no
+     * longer apply: they are dropped, and so are search hints the user left as they were, so the
+     * new name gets its own suggestions. Hints the user changed in the same edit are kept.
+     */
+    fun edited(
+        before: IngredientForm,
+        after: IngredientForm,
+    ): IngredientForm {
+        if (NameKey.of(before.name) == NameKey.of(after.name)) return after
+        val staleHints =
+            after.matchQuery.trim() == before.matchQuery.trim() &&
+                after.matchPackage.trim() == before.matchPackage.trim()
+        return if (staleHints) {
+            after.copy(links = emptyList(), matchQuery = "", matchPackage = "", storeBrandOk = true)
+        } else {
+            after.copy(links = emptyList())
+        }
+    }
 
     /** Parsed draft plus every error (warnings are not shown in the editor). */
     data class Validation(

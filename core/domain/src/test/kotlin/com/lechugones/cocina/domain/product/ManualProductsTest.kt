@@ -49,4 +49,10 @@ class ManualProductsTest {
             assertIs<ManualProductResult.Invalid>(result).fields,
         )
     }
+
+    @Test
+    fun `a price of zero is rejected, not taken as free`() {
+        val result = ManualProducts.build("p1", ManualProductForm("Arroz", size = "1 kg", price = "0"), now)
+        assertEquals(setOf(ManualProductField.PRICE), assertIs<ManualProductResult.Invalid>(result).fields)
+    }
 }

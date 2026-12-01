@@ -260,10 +260,12 @@ private fun RecipeRow(
             val servings = pluralStringResource(R.plurals.recipe_servings, recipe.servings, recipe.servings)
             val cost =
                 recipe.costPerServing?.let {
-                    stringResource(
-                        R.string.recipes_cost_per_serving,
-                        costFigure(it, missing = recipe.costIsLowerBound, approximate = false),
-                    )
+                    // A partial cost would make the recipe look cheaper than it is.
+                    if (recipe.costIsLowerBound) {
+                        stringResource(R.string.recipes_cost_incomplete)
+                    } else {
+                        stringResource(R.string.recipes_cost_per_serving, costFigure(it, missing = false, approximate = false))
+                    }
                 }
             Text(
                 (listOfNotNull(servings, cost) + recipe.tags).joinToString(" · "),

@@ -210,7 +210,7 @@ object ShoppingListBuilder {
 
             ShoppingMode.CHEAPEST -> {
                 linked
-                    .filter { it.price != null }
+                    .filter { (it.price?.cents ?: 0) > 0 }
                     .minByOrNull { product ->
                         val usage = scaled?.let { PackageUsageResolver.resolve(it, ingredient.unit, ingredient.unitWeight, product) }
                         val packages = usage?.let { RecipeCostCalculator.packagesFor(it.ratio) } ?: 1

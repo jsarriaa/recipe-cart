@@ -95,11 +95,33 @@ data class RecipeCost(
     val stale: Boolean = false,
     /** Fetch date of the oldest price used, for "Precios del …". */
     val oldestPriceAt: Instant? = null,
-)
+) {
+    /** Every included ingredient has a price, so the totals are the real cost, not a lower bound. */
+    val isComplete: Boolean get() = includedCount > 0 && missingPriceCount == 0
+}
 
 /** "Comparativa" (SPEC § 4.4): the same recipe priced at each provider, plus the best combination. */
 data class CostComparison(
     val byProvider: Map<String, RecipeCost>,
     /** "Mejor combinación": each ingredient at the provider with the lowest whole-package cost. */
     val bestCombination: RecipeCost,
-)
+) {
+    /**
+     * Providers in the order the comparison lists them: complete ones first, cheapest first; then
+     * those missing prices, the best covered first. A total with missing prices only counts what
+     * was found, so it must never rank as cheap.
+     */
+    fun ranked(): List<Pair<String, RecipeCost>> =
+        byProvider.toList().sortedWith(
+            compareByDescending<Pair<String, RecipeCost>> { it.second.isComplete }
+                .thenByDescending { if (it.second.isComplete) 0 else it.second.pricedCount }
+                .thenBy { it.second.wholePackagesCost.cents },
+        )
+
+    /** The cheapest provider that prices every ingredient, when at least two do (else nothing to compare). */
+    fun cheapestComplete(): String? {
+        val complete = byProvider.filterValues { it.isComplete }
+        if (complete.size < 2) return null
+        return complete.minByOrNull { it.value.wholePackagesCost.cents }?.key
+    }
+}

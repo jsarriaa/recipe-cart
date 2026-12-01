@@ -89,6 +89,7 @@
     <string name="cookable_missing_list">Falta: %1$s</string>
     <string name="cookable_partly_missing">%1$s (faltan %2$s)</string>
     <string name="recipes_cost_per_serving">%1$s/ración</string>
+    <string name="recipes_cost_incomplete">faltan precios</string>
     <string name="recipes_no_results">No hay recetas que coincidan</string>
     <plurals name="recipe_servings">
         <item quantity="one">%d ración</item>
@@ -153,6 +154,7 @@
     <string name="ingredient_edit">Editar ingrediente</string>
     <string name="ingredient_name">Nombre genérico</string>
     <string name="ingredient_name_help">Por ejemplo: contramuslo de pollo deshuesado</string>
+    <string name="ingredient_name_help_linked">Si le cambias el nombre, se quitan sus productos vinculados y podrás elegir otros.</string>
     <string name="ingredient_quantity">Cantidad</string>
     <!-- Shows what to type, so plain digits rather than the ½ character. -->
     <string name="ingredient_quantity_help" tools:ignore="TypographyFractions">Admite 1/2, 1 1/2 o 1,5</string>
@@ -503,6 +505,9 @@
     <string name="cost_comparison">Comparativa</string>
     <string name="cost_best_combination">Mejor combinación</string>
     <string name="cost_coverage">%1$d de %2$d ingredientes con precio</string>
+    <string name="cost_incomplete">Faltan precios</string>
+    <string name="cost_cheapest_tag">Más barato</string>
+    <string name="cost_partial_note">Solo cuenta los ingredientes con precio. Los que faltan pueden encarecerlo.</string>
     <string name="cost_incompatible">No se puede calcular con este envase</string>
     <string name="cost_package">envase</string>
     <string name="cost_package_plural">envases</string>
